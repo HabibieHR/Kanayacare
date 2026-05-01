@@ -3,142 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fluid Monitor Pro - Clinical Version</title>
+    <title>Kanaya Care | Premium Fluid Monitoring</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .hidden-section { display: none; }
         @media print { .no-print { display: none; } }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen font-sans">
+<body class="bg-gradient-to-br from-slate-50 to-teal-50 min-h-screen">
 
-    <div class="max-w-4xl mx-auto p-4 md:p-8">
-        <!-- Header -->
-        <header class="flex justify-between items-center mb-8 bg-white p-6 rounded-2xl shadow-sm border-l-8 border-blue-600">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-800">Monitoring Cairan Pasien</h1>
-                <p class="text-slate-500 text-sm">Versi Klinis Terintegrasi</p>
+    <!-- HALAMAN 1: WELCOME SCREEN -->
+    <div id="welcome-screen" class="min-h-screen flex items-center justify-center p-6">
+        <div class="glass max-w-md w-full p-10 rounded-[3rem] shadow-2xl border border-white">
+            <div class="text-center mb-10">
+                <div class="inline-block p-4 bg-teal-500 rounded-3xl shadow-lg shadow-teal-200 mb-6 text-white text-3xl">
+                    🌿
+                </div>
+                <h1 class="text-4xl font-extrabold text-slate-800 tracking-tight">Kanaya Care</h1>
+                <p id="greeting-text" class="text-teal-600 font-semibold mt-2 text-xl">Selamat Datang</p>
             </div>
-            <button onclick="window.print()" class="no-print bg-blue-100 text-blue-700 px-4 py-2 rounded-lg font-medium hover:bg-blue-200 transition">
-                Cetak Laporan
-            </button>
+
+            <div class="bg-emerald-50 p-5 rounded-2xl mb-10 border border-emerald-100/50">
+                <p class="text-emerald-800 text-sm italic text-center leading-relaxed">
+                    "Kesehatan adalah harta yang paling berharga. Mari kita jaga bersama hari ini."
+                </p>
+            </div>
+
+            <div class="space-y-6">
+                <div class="group">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1 mb-2 transition-colors group-focus-within:text-teal-500">Nama Lengkap Pasien</label>
+                    <input type="text" id="patient-name" 
+                        class="w-full px-6 py-4 rounded-2xl border border-slate-100 bg-slate-50/50 focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none transition-all" 
+                        placeholder="Contoh: Habibie Hafidz">
+                </div>
+                <div class="group">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1 mb-2 transition-colors group-focus-within:text-teal-500">Nomor Kamar / Ruangan</label>
+                    <input type="text" id="patient-room" 
+                        class="w-full px-6 py-4 rounded-2xl border border-slate-100 bg-slate-50/50 focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none transition-all" 
+                        placeholder="Contoh: ICCU Bed 07">
+                </div>
+                
+                <button onclick="goToDashboard()" 
+                    class="w-full bg-slate-900 hover:bg-teal-600 text-white font-bold py-5 rounded-2xl shadow-xl shadow-slate-200 transform active:scale-95 transition-all mt-6 flex items-center justify-center gap-3">
+                    Mulai Monitoring 
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 11-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HALAMAN 2: DASHBOARD MONITORING -->
+    <div id="dashboard-screen" class="hidden-section max-w-5xl mx-auto p-4 md:p-10">
+        <!-- Dashboard Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+            <div>
+                <h2 class="text-3xl font-black text-slate-800">Dashboard Klinis</h2>
+                <div class="flex items-center gap-3 mt-2">
+                    <span class="px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs font-bold uppercase tracking-tighter" id="display-room">KAMAR</span>
+                    <span class="text-slate-400 font-medium text-sm" id="display-name">NAMA PASIEN</span>
+                </div>
+            </div>
+            <div class="flex gap-3 no-print">
+                <button onclick="window.print()" class="bg-white border border-slate-200 px-6 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-50 transition shadow-sm">Cetak PDF</button>
+                <button onclick="location.reload()" class="bg-rose-50 text-rose-600 px-6 py-3 rounded-xl font-bold hover:bg-rose-100 transition">Reset</button>
+            </div>
         </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            <!-- Section: Intake (Masuk) -->
-            <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-semibold text-emerald-700 mb-4 flex items-center">
-                    <span class="mr-2">📥</span> Total Intake (Masuk)
-                </h2>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500 uppercase">Parenteral (Infus/Obat)</label>
-                        <input type="number" id="intake-iv" class="calc-trigger w-full mt-1 p-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="0 ml">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500 uppercase">Enteral (Sonde/NGT)</label>
-                        <input type="number" id="intake-enteral" class="calc-trigger w-full mt-1 p-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="0 ml">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500 uppercase">Oral (Minum/Makan)</label>
-                        <input type="number" id="intake-oral" class="calc-trigger w-full mt-1 p-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="0 ml">
-                    </div>
-                </div>
-            </section>
-
-            <!-- Section: Output (Keluar) -->
-            <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-semibold text-rose-700 mb-4 flex items-center">
-                    <span class="mr-2">📤</span> Total Output (Keluar)
-                </h2>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500 uppercase">Urine</label>
-                        <input type="number" id="output-urine" class="calc-trigger w-full mt-1 p-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none" placeholder="0 ml">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-500 uppercase">Drain / NGT Keluar</label>
-                        <input type="number" id="output-drain" class="calc-trigger w-full mt-1 p-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none" placeholder="0 ml">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Kolom Input -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Intake Card -->
+                <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100">
+                    <h3 class="text-xl font-bold text-teal-600 mb-6 flex items-center gap-2">
+                        <span class="p-2 bg-teal-50 rounded-lg text-lg">📥</span> Total Intake
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div>
-                            <label class="block text-xs font-medium text-slate-500 uppercase">IWL (Otomatis)</label>
-                            <input type="number" id="output-iwl" readonly class="w-full mt-1 p-2 bg-slate-100 border border-slate-200 rounded-lg text-slate-500 cursor-not-allowed" placeholder="0 ml">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Parenteral (IV)</label>
+                            <input type="number" id="iv" class="calc w-full mt-2 p-4 bg-slate-50 rounded-xl border-none focus:ring-2 focus:ring-teal-500 outline-none" placeholder="0">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-slate-500 uppercase">BB (Kg)</label>
-                            <input type="number" id="weight" class="calc-trigger w-full mt-1 p-2 bg-blue-50 border border-blue-100 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Kg">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Enteral (NGT)</label>
+                            <input type="number" id="enteral" class="calc w-full mt-2 p-4 bg-slate-50 rounded-xl border-none focus:ring-2 focus:ring-teal-500 outline-none" placeholder="0">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Oral (Minum)</label>
+                            <input type="number" id="oral" class="calc w-full mt-2 p-4 bg-slate-50 rounded-xl border-none focus:ring-2 focus:ring-teal-500 outline-none" placeholder="0">
                         </div>
                     </div>
                 </div>
-            </section>
-        </div>
 
-        <!-- Result Card -->
-        <div class="mt-8 bg-slate-800 text-white p-8 rounded-3xl shadow-xl">
-            <div class="flex flex-col md:flex-row justify-between items-center">
-                <div class="text-center md:text-left mb-4 md:mb-0">
-                    <p class="text-slate-400 text-sm font-medium uppercase tracking-wider">Net Fluid Balance</p>
-                    <h2 id="net-balance" class="text-5xl font-bold mt-1">0 <span class="text-xl">ml/24h</span></h2>
+                <!-- Output Card -->
+                <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100">
+                    <h3 class="text-xl font-bold text-rose-600 mb-6 flex items-center gap-2">
+                        <span class="p-2 bg-rose-50 rounded-lg text-lg">📤</span> Total Output
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Urine</label>
+                            <input type="number" id="urine" class="calc w-full mt-2 p-4 bg-slate-50 rounded-xl border-none focus:ring-2 focus:ring-rose-500 outline-none" placeholder="0">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Drain / NGT</label>
+                            <input type="number" id="drain" class="calc w-full mt-2 p-4 bg-slate-50 rounded-xl border-none focus:ring-2 focus:ring-rose-500 outline-none" placeholder="0">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Berat Badan (Kg)</label>
+                            <input type="number" id="bb" class="calc w-full mt-2 p-4 bg-blue-50 text-blue-700 rounded-xl border-none focus:ring-2 focus:ring-blue-500 font-bold outline-none" placeholder="Kg">
+                        </div>
+                    </div>
                 </div>
-                <div id="status-indicator" class="px-6 py-3 rounded-full bg-slate-700 text-sm font-bold border border-slate-600">
-                    MENUNGGU DATA
+            </div>
+
+            <!-- Summary & Result Sidebar -->
+            <div class="space-y-8">
+                <div id="balance-card" class="bg-slate-900 text-white p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden transition-all duration-500">
+                    <div class="relative z-10 text-center">
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Net Fluid Balance</p>
+                        <h4 id="net-result" class="text-6xl font-black italic">0</h4>
+                        <p class="mt-2 text-slate-300 font-medium">Milliliter / 24h</p>
+                    </div>
+                    <!-- Decor Circles -->
+                    <div class="absolute top-[-20%] left-[-20%] w-40 h-40 bg-teal-500/20 rounded-full blur-3xl"></div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
+                    <h5 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Status Analisis</h5>
+                    <div id="status-box" class="p-4 rounded-2xl bg-slate-50 text-slate-600 font-bold text-sm text-center">
+                        MENUNGGU DATA LENGKAP
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-slate-50 text-[10px] text-slate-400 leading-relaxed italic">
+                        *Perhitungan IWL otomatis menggunakan rumus klinis 15cc/kgBB/24 jam sesuai standar RSJPD Harapan Kita.
+                    </div>
                 </div>
             </div>
         </div>
-
-        <footer class="mt-8 text-center text-slate-400 text-xs no-print">
-            Sistem pendukung keputusan klinis. Pastikan verifikasi manual untuk tindakan medis.
-        </footer>
     </div>
 
     <script>
-        const inputs = document.querySelectorAll('.calc-trigger');
-        const displayBalance = document.getElementById('net-balance');
-        const statusIndicator = document.getElementById('status-indicator');
-
-        function calculate() {
-            // Get Values
-            const iv = parseFloat(document.getElementById('intake-iv').value) || 0;
-            const enteral = parseFloat(document.getElementById('intake-enteral').value) || 0;
-            const oral = parseFloat(document.getElementById('intake-oral').value) || 0;
-            
-            const urine = parseFloat(document.getElementById('output-urine').value) || 0;
-            const drain = parseFloat(document.getElementById('output-drain').value) || 0;
-            const weight = parseFloat(document.getElementById('weight').value) || 0;
-
-            // Auto-calculate IWL (Rumus Umum: 15 * BB)
-            const iwl = weight * 15;
-            document.getElementById('output-iwl').value = iwl;
-
-            // Totals
-            const totalIntake = iv + enteral + oral;
-            const totalOutput = urine + drain + iwl;
-            const balance = totalIntake - totalOutput;
-
-            // Update UI
-            displayBalance.innerHTML = `${balance.toLocaleString('id-ID')} <span class="text-xl">ml</span>`;
-
-            // Status Logic
-            updateStatus(balance);
+        // LOGIKA WELCOME & GREETING
+        function initGreeting() {
+            const h = new Date().getHours();
+            const text = document.getElementById('greeting-text');
+            if(h < 11) text.innerText = "Selamat Pagi ☀️";
+            else if(h < 15) text.innerText = "Selamat Siang 🌤️";
+            else if(h < 18) text.innerText = "Selamat Sore 🌅";
+            else text.innerText = "Selamat Malam 🌙";
         }
 
-        function updateStatus(val) {
-            if (val > 500) {
-                statusIndicator.textContent = "RISIKO OVERLOAD";
-                statusIndicator.className = "px-6 py-3 rounded-full bg-rose-500 text-white text-sm font-bold animate-pulse";
-            } else if (val < -500) {
-                statusIndicator.textContent = "RISIKO DEHIDRASI";
-                statusIndicator.className = "px-6 py-3 rounded-full bg-amber-500 text-white text-sm font-bold";
-            } else {
-                statusIndicator.textContent = "NORMAL / STABIL";
-                statusIndicator.className = "px-6 py-3 rounded-full bg-emerald-500 text-white text-sm font-bold";
+        function goToDashboard() {
+            const name = document.getElementById('patient-name').value;
+            const room = document.getElementById('patient-room').value;
+
+            if(!name || !room) {
+                alert("Mohon lengkapi identitas pasien.");
+                return;
+            }
+
+            document.getElementById('display-name').innerText = name;
+            document.getElementById('display-room').innerText = room;
+            
+            document.getElementById('welcome-screen').classList.add('hidden-section');
+            document.getElementById('dashboard-screen').classList.remove('hidden-section');
+        }
+
+        // LOGIKA PERHITUNGAN
+        const inputs = document.querySelectorAll('.calc');
+        inputs.forEach(el => el.addEventListener('input', calculate));
+
+        function calculate() {
+            const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+            const intake = getVal('iv') + getVal('enteral') + getVal('oral');
+            const outputManual = getVal('urine') + getVal('drain');
+            const bb = getVal('bb');
+            
+            const iwl = bb * 15; // Standar IWL
+            const totalOutput = outputManual + iwl;
+            const net = intake - totalOutput;
+
+            // Update UI
+            const resEl = document.getElementById('net-result');
+            const box = document.getElementById('balance-card');
+            const status = document.getElementById('status-box');
+
+            resEl.innerText = net.toLocaleString('id-ID');
+
+            if (net > 500) {
+                box.className = "bg-rose-600 text-white p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden transition-all duration-500 scale-105";
+                status.innerText = "⚠️ RISIKO OVERLOAD";
+                status.className = "p-4 rounded-2xl bg-rose-100 text-rose-700 font-bold text-sm text-center";
+            } else if (net < -500) {
+                box.className = "bg-amber-500 text-white p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden transition-all duration-500";
+                status.innerText = "⚠️ RISIKO DEHIDRASI";
+                status.className = "p-4 rounded-2xl bg-amber-100 text-amber-700 font-bold text-sm text-center";
+            } else if (bb > 0) {
+                box.className = "bg-teal-600 text-white p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden transition-all duration-500";
+                status.innerText = "✅ PASIEN STABIL";
+                status.className = "p-4 rounded-2xl bg-emerald-100 text-emerald-700 font-bold text-sm text-center";
             }
         }
 
-        inputs.forEach(input => {
-            input.addEventListener('input', calculate);
-        });
+        initGreeting();
     </script>
 </body>
 </html>
